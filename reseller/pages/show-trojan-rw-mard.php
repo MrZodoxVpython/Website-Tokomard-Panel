@@ -55,15 +55,22 @@ if (isset($_POST['edit_user'])) {
     $expiredInput = trim($_POST['expired']);
     if (preg_match('/^\d+$/', $expiredInput)) {
     // Ambil tanggal expired sebelumnya dari file akun
+    // Ambil expired dari config.json jika tidak ada di file
     $rawDetail = shell_exec("$sshPrefix \"grep '^Expired On:' $pathUser | cut -d':' -f2- | xargs\"");
     $prevDate = trim($rawDetail);
 
-    // Jika tidak ditemukan, fallback ke hari ini
+    // Jika tidak ada atau salah format, fallback ke config.json
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $prevDate)) {
+        $prevDateLine = shell_exec("$sshPrefix \"grep -E '^#! $escapedUser ' $configPath | awk '{print \$3}'\"");
+        $prevDate = trim($prevDateLine);
+    }
+
+    // Jika tetap gagal, pakai hari ini
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $prevDate)) {
         $prevDate = date('Y-m-d');
     }
 
-    // Tambahkan hari ke tanggal sebelumnya
+    // Hitung tanggal baru berdasarkan penambahan hari dari tanggal sebelumnya
     $expired = date('Y-m-d', strtotime("+$expiredInput days", strtotime($prevDate)));
     } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $expiredInput)) {
         $expired = $expiredInput;
