@@ -52,7 +52,11 @@ $ePassword = escapeshellarg($password);
 $eExpired  = escapeshellarg($expired);
 
 // Buat user SSH
-$cmd = "sudo useradd -e $eExpired -s /bin/false -M $eUsername && echo $username:$password | sudo chpasswd";
+//$cmd = "sudo useradd -e $eExpired -s /bin/false -M $eUsername && echo $username:$password | sudo chpasswd";
+$useradd = "/usr/sbin/useradd";
+$chpasswd = "/usr/sbin/chpasswd";
+$cmd = "echo $username:$password | sudo $chpasswd && sudo $useradd -e $eExpired -s /bin/false -M $eUsername";
+
 shell_exec($cmd);
 
 // Tampilkan hasil akun
